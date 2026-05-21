@@ -4,15 +4,20 @@ version = "0.1.0"
 edition = "2021"
 
 [dependencies]
-soroban-sdk = "21.3.0"
+soroban-sdk = "20.0.0"
 
 [dev-dependencies]
-soroban-sdk = { version = "21.3.0", features = ["testutils"] }
+soroban-sdk = { version = "20.0.0", features = ["testutils"] }
 
 [lib]
 crate-type = ["cdylib"]
+
+[[test]]
+name = "integration"
+path = "tests/integration_test.rs"
 
 [profile.release]
 opt-level = "z"     # Optimize for size
 lto = true          # Link-time optimization
 codegen-units = 1   # Single codegen unit for better optimization
+overflow-checks = true
