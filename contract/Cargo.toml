@@ -1,0 +1,18 @@
+[package]
+name = "audsie_audit"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+soroban-sdk = "21.3.0"
+
+[dev-dependencies]
+soroban-sdk = { version = "21.3.0", features = ["testutils"] }
+
+[lib]
+crate-type = ["cdylib"]
+
+[profile.release]
+opt-level = "z"     # Optimize for size
+lto = true          # Link-time optimization
+codegen-units = 1   # Single codegen unit for better optimization
