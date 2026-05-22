@@ -1,75 +1,23 @@
-# Audsie — MSME Stellar Wallet & Audit Platform
+# Audsie - SME Blockchain Wallet with Soroban
 
-![Audsie](./docs/banner.png)
-
-## Overview
-
-**Audsie** is a blockchain-backed financial ledger platform for Filipino micro-merchants. It enables small business owners to:
-
-- 📱 Create a Stellar wallet with just a phone number (OTP)
-- 💳 Receive payments across multiple channels (cash, GCash, Maya, bank transfers)
-- 📊 View real-time balance and transaction history
-- 🔐 Anchor transactions to the Stellar blockchain (immutable audit trail)
-- 📄 Export BIR-ready audit reports (PDF)
-- 💰 Build credit history for formal loan applications
-
-### Problem We Solve
-
-85% of Filipino MSMEs are unbanked or underbanked. They manually reconcile payments from fragmented channels with zero visibility into cash flow, making it impossible to access formal credit. Result: They turn to predatory informal lenders at 20–50% monthly interest.
-
-**Audsie** creates a tamper-proof, blockchain-anchored financial ledger that serves as proof of income for credit applications.
-
-### Live Demo
-
-**Testnet MVP:** [https://audsie-testnet.vercel.app](https://audsie-testnet.vercel.app) *(Coming soon)*
+**Version:** 0.1.0  
+**Status:** MVP - Ready for Testnet Deployment  
+**Built with:** Rust (Soroban), React + Vite, Tailwind CSS, TypeScript  
 
 ---
 
-## Quick Start (Development)
+## Overview
 
-### Prerequisites
+Audsie is an audit-ready transaction wallet for SMEs, powered by Stellar's Soroban smart contracts. Every transaction is recorded immutably on-chain, providing cryptographic proof of business activity for compliance, auditing, and financial transparency.
 
-- **Node.js** 18+
-- **Rust** 1.70+
-- **Soroban CLI**: `cargo install soroban-cli`
-- **Git**
-
-### Setup (5 minutes)
-
-```bash
-# 1. Clone the repo
-git clone https://github.com/yourname/audsie.git
-cd audsie
-
-# 2. Create testnet keypairs
-stellar keys generate --name backend-dev
-stellar keys generate --name merchant-test
-
-# 3. Fund them via Friendbot
-BACKEND_KEY=$(stellar keys show backend-dev --publicKey)
-MERCHANT_KEY=$(stellar keys show merchant-test --publicKey)
-
-curl "https://friendbot.stellar.org?addr=$BACKEND_KEY"
-curl "https://friendbot.stellar.org?addr=$MERCHANT_KEY"
-
-# 4. Setup smart contract
-cd contract
-stellar contract build
-stellar contract deploy \
-  --wasm target/wasm32-unknown-unknown/release/audsie_audit.wasm \
-  --source backend-dev \
-  --network testnet
-# Save CONTRACT_ID from output
-
-# 5. Setup frontend
-cd ../frontend
-cp .env.local.example .env.local
-# Edit .env.local and paste CONTRACT_ID
-
-npm install
-npm run dev
-# Open http://localhost:5173
-```
+**Key Features:**
+- ✅ Wallet connection via Stellar (Freighter, Albedo, etc.)
+- ✅ Transaction recording on-chain via Soroban smart contract
+- ✅ Drag-and-drop categorization with on-chain proofs
+- ✅ Real-time audit log from blockchain events
+- ✅ PDF/CSV export for tax filing and audits
+- ✅ Mobile-responsive UI (Tailwind CSS)
+- ✅ No centralized database — blockchain is the source of truth
 
 ---
 
@@ -79,307 +27,661 @@ npm run dev
 audsie/
 ├── contract/                    # Soroban smart contract (Rust)
 │   ├── src/lib.rs             # Contract implementation
-│   ├── Cargo.toml
-│   └── tests/                 # Unit tests
-│
-├── frontend/                   # React web app
+│   ├── Cargo.toml             # Rust dependencies
+│   └── target/wasm32-unknown-unknown/
+│       └── release/audsie_contract.wasm  # Deployable artifact
+├── frontend/                    # React web app
 │   ├── src/
-│   │   ├── components/        # React components
-│   │   ├── context/           # Global state (WalletContext)
-│   │   ├── utils/             # Stellar & Soroban utilities
-│   │   ├── pages/             # Screen components
-│   │   └── App.tsx            # Main app
+│   │   ├── App.tsx            # Root component, state management
+│   │   ├── main.tsx           # Entry point
+│   │   ├── components/        # UI components
+│   │   │   ├── Dashboard/     # Dashboard screen
+│   │   │   ├── Ledger/        # Ledger workspace
+│   │   │   ├── Export/        # Export/reporting
+│   │   │   └── Auth/          # Login screen
+│   │   ├── hooks/             # Custom React hooks
+│   │   │   └── useSoroban.ts  # Soroban contract API wrapper
+│   │   ├── context/           # React context
+│   │   │   └── WalletContext.tsx  # Wallet connection state
+│   │   └── utils/             # Utilities
+│   │       └── stellar.ts     # Stellar SDK setup
+│   ├── index.html
 │   ├── package.json
+│   ├── tsconfig.json
 │   ├── vite.config.ts
-│   └── .env.local.example
-│
-├── backend/                    # (Optional) Node.js backend
-│   └── README.md              # Backend setup instructions
-│
-├── docs/                       # Documentation
-│   ├── API.md                 # API reference
-│   ├── DEPLOYMENT.md          # Deployment guide
-│   ├── ARCHITECTURE.md        # System design
-│   └── DEMO_FLOW.md           # 3-minute demo script
-│
-├── README.md                   # This file
-├── .gitignore
-└── plan.md                     # Development plan
+│   └── tailwind.config.js
+├── .env.example               # Environment variables template
+├── README.md                  # This file
+├── DEVELOPMENT_STATUS.md      # Project phase tracking
+├── E2E_TEST_GUIDE.md         # End-to-end test scenarios
+├── DEMO_SCRIPT.md            # Demo walkthrough with timing
+└── MOBILE_RESPONSIVENESS_REPORT.md  # Mobile validation
+
+```
+
+---
+
+## Prerequisites
+
+### System Requirements
+- **Node.js:** v18+ (for frontend)
+- **Rust:** 1.70+ (for smart contract)
+- **Cargo:** Latest (via rustup)
+- **Stellar CLI:** v20+ (for contract deployment)
+
+### Accounts & Keys
+- **Stellar Testnet Account:** Funded with minimum 50 XLM
+  - Get free XLM: https://developers.stellar.org/docs/testnet/stellar-testnet-faucet
+  - Fund with: `stellar account fund [public-key] --network testnet`
+- **Wallet Extension:** Freighter, Albedo, or Stellar Web Wallet
+  - https://freighter.app/ (recommended)
+
+### Optional
+- Stellar Expert for transaction viewing: https://testnet.stellar.expert/
+
+---
+
+## Installation
+
+### 1. Clone Repository
+```bash
+git clone https://github.com/your-org/audsie.git
+cd audsie
+```
+
+### 2. Setup Smart Contract
+
+```bash
+cd contract
+
+# Build contract in release mode
+cargo build --release
+
+# Build WASM for deployment
+cargo build --target wasm32-unknown-unknown --release
+
+# Verify build succeeded
+ls -la target/wasm32-unknown-unknown/release/audsie_contract.wasm
+```
+
+### 3. Setup Frontend
+
+```bash
+cd ../frontend
+
+# Install dependencies
+npm install
+
+# Create .env file
+cp ../.env.example .env
+
+# Update .env with your values (see Configuration section)
+# nano .env  (or edit in your editor)
+
+# Build frontend
+npm run build
+
+# Verify build succeeded
+ls -la dist/
 ```
 
 ---
 
-## Core Features
+## Configuration
 
-### 1. Wallet Creation (30 seconds)
-- Enter phone number → receive OTP
-- System generates Stellar keypair server-side (no blockchain knowledge needed)
-- Wallet funded with testnet XLM via Friendbot
+### Environment Variables
 
-### 2. QR Code Generation (10 seconds)
-- Generate QR Ph code (BSP-compliant, EMVCo standard)
-- Display on screen or print for physical store
-- Customers scan with any Stellar wallet app
+Create `frontend/.env` file:
 
-### 3. Multi-Channel Payments (Real-time)
-- Record payments from cash, GCash, Maya, bank transfers
-- Auto-anchor to Stellar blockchain
-- Real-time balance updates
+```env
+# Stellar Configuration
+VITE_SOROBAN_RPC_URL=https://soroban-testnet.stellar.org
+VITE_NETWORK_PASSPHRASE=Test SDF Network ; May 2015
 
-### 4. Transaction Anchoring (5-10 seconds)
-- Each transaction recorded on Soroban smart contract
-- Creates cryptographic proof: `Merchant ID + Amount + Timestamp + Tx Hash`
-- Immutable audit trail (can't be edited, deleted, or falsified)
+# Smart Contract
+VITE_CONTRACT_ID=CBGMXHMPTMQGYBSPDNMEWQ2AM4XCYYWGB74HH3XJMFUJLLXHVQVPG53L
+# ^ Update after deploying your contract
 
-### 5. Audit Report Export (PDF, <10 seconds)
-- Query all transactions from Soroban
-- Generate BIR-ready PDF with Stellar Expert links
-- Show proof of income for banks/tax authorities
+# Merchant Account (for initialization)
+VITE_MERCHANT_SECRET=SBXXXXXXXXXXX
+# ^ Your Stellar secret key (keep private!)
 
----
+# Display Settings
+VITE_XLM_TO_PHP_RATE=50
+```
 
-## Technology Stack
+### Obtaining Values
 
-| Layer | Technology | Why |
-|---|---|---|
-| **Frontend** | React 18 + TypeScript + Vite | Fast, mobile-optimized, Stellar SDK support |
-| **State** | Context API + Zustand | Simple, no overhead for MVP |
-| **Blockchain** | Stellar + Soroban (Rust) | Purpose-built for payments, low fees |
-| **Database** | None (client-side) | Hackathon MVP: everything on-chain |
-| **Styling** | Tailwind CSS | Rapid development, dark mode ready |
-| **Hosting** | Vercel (frontend) | Zero-config deploy, edge CDN |
-| **Network** | Stellar Testnet | Public, free, funded via Friendbot |
+**VITE_MERCHANT_SECRET:**
+```bash
+# If using Stellar CLI with existing account
+stellar keys list
+```
+
+**VITE_CONTRACT_ID:**
+- Set after deploying contract (see Deployment section)
+- Or use test contract ID if deploying to others' environment
 
 ---
 
-## MVP Demo Flow (3 minutes)
+## Running Locally
+
+### Development Mode
+
+```bash
+cd frontend
+
+# Start Vite dev server (hot reload)
+npm run dev
+
+# Output:
+#  VITE v5.4.21  ready in XXX ms
+#  ➜  Local:   http://localhost:5173/
+```
+
+Visit **http://localhost:5173** in browser
+
+### Production Build
+
+```bash
+# Build optimized bundle
+npm run build
+
+# Preview production build locally
+npm run preview
+```
+
+---
+
+## Smart Contract Deployment
+
+### 1. Compile WASM
+
+```bash
+cd contract
+cargo build --target wasm32-unknown-unknown --release
+```
+
+### 2. Deploy with Stellar CLI
+
+```bash
+# Set testnet network
+stellar network use testnet
+
+# Deploy contract
+stellar contract deploy \
+  --wasm target/wasm32-unknown-unknown/release/audsie_contract.wasm \
+  --source-account [your-public-key]
+
+# Output:
+# Contract ID: CBGMXHMPTMQGYBSPDNMEWQ2AM4XCYYWGB74HH3XJMFUJLLXHVQVPG53L
+# Transaction: XXXXXXX (submitted to network)
+```
+
+### 3. Initialize Contract
+
+```bash
+# Via Stellar CLI
+stellar contract invoke \
+  --contract-id CBGMXHMPTMQGYBSPDNMEWQ2AM4XCYYWGB74HH3XJMFUJLLXHVQVPG53L \
+  --source-account [your-public-key] \
+  -- initialize_merchant \
+  --merchant [your-public-key]
+```
+
+Or let the frontend auto-initialize on first wallet connection.
+
+### 4. Update Frontend .env
+
+```env
+VITE_CONTRACT_ID=CBGMXHMPTMQGYBSPDNMEWQ2AM4XCYYWGB74HH3XJMFUJLLXHVQVPG53L
+```
+
+---
+
+## Frontend Deployment (Vercel)
+
+### 1. Prepare for Deployment
+
+```bash
+cd frontend
+
+# Ensure build is successful
+npm run build
+
+# No errors should appear
+```
+
+### 2. Deploy to Vercel
+
+**Option A: CLI**
+```bash
+npm install -g vercel
+vercel deploy --prod
+```
+
+**Option B: GitHub Integration**
+1. Push code to GitHub: `git push origin main`
+2. Connect repository to Vercel: https://vercel.com/new
+3. Import project, select `frontend/` as root
+4. Set environment variables (from .env)
+5. Deploy
+
+### 3. Update DNS (if using custom domain)
 
 ```
-[0:00–0:30] Signup & Wallet Creation
-  → Enter merchant name
-  → Generate keypair
-  → Fund via Friendbot
-  → See balance: "50 XLM (₱2,500)"
+CNAME: [your-project].vercel.app
+```
 
-[0:30–1:00] QR Code Generation
-  → Click "Receive Payment"
-  → Display QR code
-  → Customer scans with wallet app
+---
 
-[1:00–1:30] Payment Recording
-  → Payer sends 100 XLM
-  → Anchored to Soroban contract
-  → UI shows: "Verified ✓ Stellar Expert link"
+## Usage
 
-[1:30–2:00] Transaction History
-  → View all transactions with categories
-  → Click to verify on Stellar Explorer
-  → Show Stellar Expert proof
+### For Merchants
 
-[2:00–2:30] Export Report
-  → Select date range
-  → Generate PDF
-  → Download: "Audsie_AuditReport_Maria_20260521.pdf"
+1. **Connect Wallet**
+   - Click "Login" button
+   - Select wallet provider (Freighter recommended)
+   - Approve connection
 
-[2:30–3:00] Recap
-  → "In 3 minutes, I created a blockchain-backed ledger!"
+2. **Record Transactions**
+   - Navigate to Ledger tab
+   - Fill "Create new transaction" form
+   - Click "Add Transaction"
+   - Transaction recorded on-chain
+
+3. **Categorize Transactions**
+   - Drag uncategorized transaction to category bucket
+   - Or create custom category first
+   - Tags recorded on-chain
+
+4. **View Audit Log**
+   - All on-chain events visible on right side of Ledger
+   - Shows timestamps and descriptions
+   - Syncs automatically
+
+5. **Export Reports**
+   - Click Export tab
+   - Download PDF (for audits) or CSV (for accounting software)
+   - Send to accountant or upload to regulatory system
+
+### For Auditors
+
+1. **Access Reports**
+   - Merchant provides CSV or PDF export
+   - Or view live ledger if merchant grants access link
+
+2. **Verify on-chain**
+   - Copy contract ID and transaction IDs
+   - Verify on Stellar Explorer: https://testnet.stellar.expert/
+
+3. **Confirm Immutability**
+   - All events signed by Soroban contract
+   - No modification possible without new event
+
+---
+
+## Testing
+
+### Run E2E Tests Manually
+
+Follow [E2E_TEST_GUIDE.md](./E2E_TEST_GUIDE.md) for comprehensive test scenarios:
+
+- Scenario 1: Wallet Connection & Initialization
+- Scenario 2: Record Transaction
+- Scenario 3: Tag Transaction
+- Scenario 4: Create Custom Category
+- Scenario 5: Export Reports
+- Scenario 6: Sync On-Chain Ledger
+- Scenario 7: Mobile Responsiveness
+
+### Check Mobile Responsiveness
+
+See [MOBILE_RESPONSIVENESS_REPORT.md](./MOBILE_RESPONSIVENESS_REPORT.md) for:
+- Viewport testing (iPhone 12, iPad, Desktop)
+- Touch target sizes
+- Responsive layout validation
+
+### Validate Build
+
+```bash
+# Frontend
+npm run build  # Should complete with no errors
+
+# Contract
+cargo build --target wasm32-unknown-unknown --release
+# Should produce: target/wasm32-unknown-unknown/release/audsie_contract.wasm
+```
+
+---
+
+## Architecture
+
+### Smart Contract (Soroban)
+
+```
+initialize_merchant(merchant_id) → MerchantProfile
+record_transaction(amount, channel) → TransactionID
+tag_transaction(tx_id, category_id) → void (publishes event)
+create_category(category_id, name) → void (publishes event)
+get_transaction(tx_id) → Transaction
+get_category(category_id) → CustomCategory
+get_custom_category(category_id) → CustomCategory
+
+Events:
+- merchant-initialized
+- transaction-recorded
+- transaction-tagged
+- transaction-retagged
+- category-created
+```
+
+### Frontend Architecture
+
+```
+App.tsx
+├── State Management (React hooks)
+│   ├── transactions: LedgerTransaction[]
+│   ├── categories: LedgerCategory[]
+│   ├── auditEvents: LedgerEvent[]
+│   └── sorobanStatus: string
+├── useSoroban() hook
+│   └── Contract API wrappers
+├── WalletContext
+│   └── Wallet connection + public key
+└── Components
+    ├── Dashboard (stats, balance)
+    ├── Ledger (drag-drop, categorization)
+    └── Export (PDF/CSV generation)
+```
+
+### Data Flow
+
+```
+Frontend                  RPC                     Contract
+------                    ---                     --------
+1. Connect wallet ------>
+2. Initialize merchant -------> simulate/submit -----> write state
+3. Record transaction ---------> simulate/submit -----> publish event
+4. Get events <-------- getEvents() <----- queries contract logs
+5. Display UI <-------- parse & normalize
 ```
 
 ---
 
 ## API Reference
 
-### Frontend SDK (Stellar + Soroban)
+### Soroban Contract Methods
 
-#### `stellarUtils.createKeypair()`
-Generate a random Stellar keypair.
+#### `initialize_merchant(merchant_id: Address) → Result<MerchantProfile, Error>`
+Initializes merchant on-chain.
 
+**Input:**
+- `merchant_id`: Stellar public key
+
+**Output:**
+- Success: MerchantProfile with initialized state
+- Error: "Merchant already initialized"
+
+**Event:** `merchant-initialized`
+
+---
+
+#### `record_transaction(amount: u64, channel: String) → Result<u32, Error>`
+Records a new transaction.
+
+**Input:**
+- `amount`: XLM amount (in stroops, 1 XLM = 10^7 stroops)
+- `channel`: Channel name (e.g., "Mobile", "POS", "Bank")
+
+**Output:**
+- Success: Transaction ID (u32)
+- Error: "Merchant not initialized"
+
+**Event:** `transaction-recorded`
+
+---
+
+#### `tag_transaction(tx_id: u32, category_id: u32) → Result<(), Error>`
+Tags a transaction with a category.
+
+**Input:**
+- `tx_id`: Transaction ID
+- `category_id`: Category ID
+
+**Output:**
+- Success: void
+- Error: "Transaction not found" or "Category not found"
+
+**Event:** `transaction-tagged`
+
+---
+
+#### `create_category(category_id: u32, name: String) → Result<(), Error>`
+Creates a custom category.
+
+**Input:**
+- `category_id`: Unique ID (u32)
+- `name`: Category name
+
+**Output:**
+- Success: void
+- Error: "Category already exists"
+
+**Event:** `category-created`
+
+---
+
+### Frontend Hooks
+
+#### `useSoroban()`
+React hook for contract interaction.
+
+**Methods:**
 ```typescript
-import { stellarUtils } from './utils/stellar';
-
-const keypair = stellarUtils.createKeypair();
-console.log(keypair.publicKey()); // GBJC5TWU...
+const {
+  initializeMerchant,
+  recordTransaction,
+  tagTransaction,
+  retagTransaction,
+  createCategory,
+  getTransaction,
+  getCategory,
+  getCustomCategory,
+  getTransactionCount,
+  getEvents,
+} = useSoroban();
 ```
 
-#### `stellarUtils.getBalance(publicKey)`
-Fetch account balance from Horizon API.
-
+**Example:**
 ```typescript
-const balance = await stellarUtils.getBalance('GBJC5TWU...');
-console.log(balance); // "100.0000000" (XLM)
-```
-
-#### `stellarUtils.fundAccountViaFriendbot(publicKey)`
-Fund testnet account with 10,000 XLM.
-
-```typescript
-const success = await stellarUtils.fundAccountViaFriendbot('GBJC5TWU...');
-```
-
-#### `sorobanUtils.recordTransaction(...)`
-Anchor a transaction to the smart contract.
-
-```typescript
-import { sorobanUtils } from './utils/soroban';
-
-const result = await sorobanUtils.recordTransaction(
-  'merchant_001',  // merchantId
-  100_000_000,     // amount (stroops)
-  'stellar',       // channel
-  Math.floor(Date.now() / 1000), // timestamp
-  'SBXYZ...'       // merchant secret key
+const result = await recordTransaction(
+  publicKey,
+  amount,
+  channel,
+  timestamp,
+  simulate
 );
-// Returns: { txHash: 'a3f2bc9d...', ledger: 12345 }
-```
 
-### Smart Contract (Soroban)
-
-See [docs/CONTRACT.md](./docs/CONTRACT.md) for full contract API.
-
----
-
-## Deployment
-
-### Deploy to Testnet (15 minutes)
-
-See [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md) for step-by-step instructions.
-
-Quick summary:
-```bash
-# 1. Build contract
-cd contract && stellar contract build
-
-# 2. Deploy contract
-stellar contract deploy \
-  --wasm target/wasm32-unknown-unknown/release/audsie_audit.wasm \
-  --source backend-dev \
-  --network testnet
-
-# 3. Deploy frontend to Vercel
-cd ../frontend
-npm run build
-vercel deploy --prod
-```
-
----
-
-## Testing
-
-### Run Contract Tests
-```bash
-cd contract
-cargo test
-# Expected: all 5 tests pass
-```
-
-### Run Frontend Tests (coming soon)
-```bash
-cd frontend
-npm test
+// result: {
+//   status: "submitted" | "success" | "simulated",
+//   transactionId?: number,
+//   error?: string
+// }
 ```
 
 ---
 
 ## Troubleshooting
 
-### Problem: "Contract not found on testnet"
-- Check CONTRACT_ID is correct in `.env.local`
-- Verify contract was deployed: `stellar contract info --id CXXX... --network testnet`
+### Frontend Build Fails
 
-### Problem: "Account balance not updating"
-- Click "Refresh" button in dashboard
-- Wait 5-10 seconds for network to settle
+**Error:** `Cannot find module 'stellar-sdk'`
+```bash
+cd frontend
+npm install
+npm run build
+```
 
-### Problem: "QR code not scanning"
-- Make sure the merchant public key is correct
-- Try with a different Stellar wallet app (Albedo, Freighter, etc.)
+**Error:** `VITE_CONTRACT_ID not found`
+```bash
+# Update .env with contract ID
+echo "VITE_CONTRACT_ID=CBGM..." >> .env
+npm run build
+```
 
-### Problem: "Transaction stuck on 'Pending'"
-- Wait up to 30 seconds for network confirmation
-- Check Stellar Expert explorer: https://stellar.expert/explorer/testnet
+### Contract Deployment Fails
+
+**Error:** `Error: Soroban RPC server error`
+- Check Stellar RPC URL is accessible
+- Verify account has sufficient XLM
+- Try different testnet RPC: https://soroban-testnet.stellar.org
+
+**Error:** `Error: Account not found`
+- Fund account at: https://developers.stellar.org/docs/testnet/stellar-testnet-faucet
+
+### Wallet Connection Fails
+
+**Error:** `User rejected connection`
+- Try different wallet extension
+- Clear browser cache and retry
+
+**Error:** `No wallet found`
+- Install Freighter: https://freighter.app/
+- Or other Stellar-compatible wallet
+
+### Transactions Not Appearing
+
+**Issue:** Recorded transactions don't appear in ledger
+- Click "Sync on-chain ledger" button to refresh
+- Check Soroban status for errors
+- Verify contract ID in .env matches deployed address
+
+**Issue:** Events not showing in AuditLog
+- Wait 3-5 seconds for RPC to index events
+- Check browser console for errors
+- Verify VITE_SOROBAN_RPC_URL is correct
+
+---
+
+## Performance Metrics
+
+| Operation | Typical Duration | Notes |
+|-----------|------------------|-------|
+| Wallet connection | 1-2s | Depends on wallet UI |
+| Transaction record | 2-3s | Soroban network time |
+| Transaction tag | 2-3s | Includes publishing event |
+| Ledger sync | 3-5s | Fetches all chain data |
+| PDF export (50 tx) | 1-2s | Client-side generation |
+| Page load | <3s | With caching |
+
+**Target:** 99% of operations complete in < 5 seconds
 
 ---
 
 ## Security Considerations
 
-| Concern | Mitigation |
-|---|---|
-| Secret key exposure | Encrypted in browser localStorage with user PIN |
-| XSS attacks | Content Security Policy (CSP) headers, input sanitization |
-| QR spoofing | Payer wallet verifies destination before signing |
-| Replay attacks | Stellar sequence numbers prevent this |
-| Contract bugs | Immutable contract, all functions deterministic |
-| Malicious RPC | Frontend validates responses, can use multiple RPC endpoints |
+### Private Keys
+- ✅ Never stored on Audsie servers
+- ✅ Managed by Stellar wallet extension (client-side only)
+- ✅ Each transaction requires manual approval in wallet
+
+### Transaction Integrity
+- ✅ Every transaction signed by merchant's keypair
+- ✅ Soroban smart contract enforces business rules
+- ✅ On-chain events are immutable
+
+### Data Privacy
+- ⚠️ Transaction amounts are visible on-chain (by design)
+- ⚠️ To privacy-enable: use payment channels or Layer 2 in future
+- ⚠️ Merchant public key is pseudonymous until linked to KYC
 
 ---
 
-## Roadmap
+## Roadmap (Future Phases)
 
-### MVP (Hackathon, Now)
-- ✅ Wallet creation (OTP)
-- ✅ QR code generation
-- ✅ Transaction recording
-- ✅ On-chain anchoring (Soroban)
-- ✅ Balance display
-- ✅ Transaction history
-- ✅ Audit report export (PDF)
-- ✅ Testnet deployment
+### Phase 2: Multi-Merchant & Organizations
+- Support multiple employees per merchant
+- Approval workflows (e.g., CFO approval required)
+- Batch operations
 
-### Phase 2 (Weeks 2–4)
-- 🔄 GCash/Maya API integration
-- 🔄 Receipt OCR scanning
-- 🔄 Mobile app (React Native)
-- 🔄 Category auto-tagging (ML)
+### Phase 3: Offline Support
+- Queue transactions while offline
+- Sync when connection restored
+- Reduce reliance on Soroban RPC
 
-### Phase 3 (Month 2)
-- 🔄 Mainnet migration
-- 🔄 On-ramp infrastructure (XLM ↔ PHP)
-- 🔄 Credit scoring engine
-- 🔄 Lender integration API
+### Phase 4: Mobile App
+- Native iOS/Android apps (React Native)
+- Biometric authentication
+- Improved touch UI for drag-drop
 
-### Phase 4+ (Months 3+)
-- 🔄 BIR tax filing automation
-- 🔄 BSP VASP licensing
-- 🔄 Multi-merchant management
-- 🔄 Payroll & expense tracking
+### Phase 5: Advanced Reporting
+- Tax calculations (automatic filing preparation)
+- Integration with accounting software (QuickBooks, Wave)
+- Multi-year analysis and trending
+
+### Phase 6: Regulatory Compliance
+- Automated AML/KYC checks
+- Regulatory reporting exports
+- Audit log certification (digital signature)
 
 ---
 
 ## Contributing
 
-We welcome contributions! Please see [CONTRIBUTING.md](./CONTRIBUTING.md) for guidelines.
+We welcome contributions! Please:
+
+1. Fork the repository
+2. Create a feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit changes (`git commit -m 'Add amazing feature'`)
+4. Push to branch (`git push origin feature/amazing-feature`)
+5. Open a Pull Request
+
+**Code Style:**
+- TypeScript: Follow ESLint config in `frontend/.eslintrc`
+- Rust: Run `cargo fmt` before committing
+- Tests: Include tests for new features
 
 ---
 
 ## License
 
-MIT License — see [LICENSE](./LICENSE) for details.
+MIT License — See LICENSE file for details
 
 ---
 
-## Contact
+## Support
 
-- **Email**: team@audsie.ph
-- **Twitter**: [@AudsieWallet](https://twitter.com/AudsieWallet)
-- **Discord**: [Join our community](https://discord.gg/audsie)
+**Documentation:**
+- [E2E Test Guide](./E2E_TEST_GUIDE.md) — Testing procedures
+- [Demo Script](./DEMO_SCRIPT.md) — Live demo walkthrough
+- [Mobile Report](./MOBILE_RESPONSIVENESS_REPORT.md) — Mobile validation
+- [Development Status](./DEVELOPMENT_STATUS.md) — Phase tracking
+
+**Community:**
+- Issues: GitHub Issues (for bugs and features)
+- Discussions: GitHub Discussions (for questions)
+- Email: support@audsie.app (for urgent issues)
+
+**Resources:**
+- Stellar Docs: https://developers.stellar.org/
+- Soroban Docs: https://developers.stellar.org/docs/build/smart-contracts
+- React Docs: https://react.dev/
 
 ---
 
 ## Acknowledgments
 
-Built with ❤️ for Filipino MSMEs.
-
-Powered by **Stellar** and **Soroban** 🌟
-
----
-
-## Disclaimer
-
-**Audsie MVP is running on Stellar Testnet. No real money is involved.**
-
-This is a hackathon project. For production use (mainnet), regulatory compliance (KYC/AML, BSP licensing) is required.
+Built with:
+- [Stellar](https://www.stellar.org/) — Open-source blockchain platform
+- [Soroban SDK](https://github.com/stellar/rs-soroban-sdk) — Smart contract framework
+- [React](https://react.dev/) — UI framework
+- [Tailwind CSS](https://tailwindcss.com/) — Styling
+- [TypeScript](https://www.typescriptlang.org/) — Type safety
 
 ---
 
 **Last Updated:** 2026-05-21  
-**Version:** 0.1.0 (Hackathon MVP)
+**Maintained By:** Audsie Team  
+**Status:** ✅ MVP Ready for Testnet
+

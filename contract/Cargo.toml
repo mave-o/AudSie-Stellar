@@ -1,23 +1,19 @@
 [package]
-name = "audsie_audit"
+name = "audsie-contract"
 version = "0.1.0"
 edition = "2021"
-
-[dependencies]
-soroban-sdk = "20.0.0"
-
-[dev-dependencies]
-soroban-sdk = { version = "20.0.0", features = ["testutils"] }
 
 [lib]
 crate-type = ["cdylib"]
 
-[[test]]
-name = "integration"
-path = "tests/integration_test.rs"
+[dependencies]
+soroban-sdk = { version = "20.5.0", features = ["alloc"] }
+
+[dev-dependencies]
+soroban-sdk = { version = "20.5.0", features = ["testutils"] }
 
 [profile.release]
-opt-level = "z"     # Optimize for size
-lto = true          # Link-time optimization
-codegen-units = 1   # Single codegen unit for better optimization
-overflow-checks = true
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = true

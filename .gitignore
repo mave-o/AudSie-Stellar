@@ -1,8 +1,32 @@
+# Dependencies
 node_modules/
-dist/
+.npm
+package-lock.json
+yarn.lock
+
+# Environment
 .env
 .env.local
-.DS_Store
-*.log
+.env.*.local
+
+# Build outputs
 target/
+dist/
+build/
+*.wasm
+*.wasm.map
+
+# IDE
 .vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS
+Thumbs.db

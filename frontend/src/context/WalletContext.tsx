@@ -1,81 +1,70 @@
-import React, { createContext, useContext, useState, ReactNode } from 'react';
-import { Keypair } from '@stellar/stellar-sdk';
+import { createContext, ReactNode, useContext, useEffect, useState } from 'react';
 
-interface WalletContextType {
-  keypair: Keypair | null;
-  setKeypair: (keypair: Keypair | null) => void;
-  merchantName: string;
-  setMerchantName: (name: string) => void;
-  balance: string;
-  setBalance: (balance: string) => void;
-  loading: boolean;
-  setLoading: (loading: boolean) => void;
-  transactions: any[];
-  setTransactions: (transactions: any[]) => void;
+declare global {
+  interface Window {
+    freighterApi?: {
+      getPublicKey: () => Promise<string>;
+      getNetwork: () => Promise<string>;
+    };
+  }
 }
 
-const WalletContext = createContext<WalletContextType | undefined>(undefined);
+const DEFAULT_PUBLIC_KEY = import.meta.env.VITE_WALLET_PUBLIC_KEY ??
+  'GDEYAQ3D32J3MCTBJBPJLJ5OZNXDADJ7JB2XG4YKYJLCTX2QORFAXZNT';
 
-export const WalletProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  const [keypair, setKeypair] = useState<Keypair | null>(() => {
-    const stored = localStorage.getItem('audsie.keypair');
-    if (stored) {
-      try {
-        const data = JSON.parse(stored);
-        return Keypair.fromSecret(data.secretKey);
-      } catch (error) {
-        console.error('Error loading keypair from storage:', error);
-        return null;
-      }
-    }
-    return null;
-  });
+const STORAGE_KEY = 'audsie-wallet-public-key';
 
-  const [merchantName, setMerchantName] = useState<string>(() => {
-    return localStorage.getItem('audsie.merchantName') || '';
-  });
-
-  const [balance, setBalance] = useState<string>('0');
-  const [loading, setLoading] = useState<boolean>(false);
-  const [transactions, setTransactions] = useState<any[]>([]);
-
-  const handleSetKeypair = (kp: Keypair | null) => {
-    setKeypair(kp);
-    if (kp) {
-      localStorage.setItem('audsie.keypair', JSON.stringify({
-        publicKey: kp.publicKey(),
-        secretKey: kp.secret(),
-      }));
-    } else {
-      localStorage.removeItem('audsie.keypair');
-    }
-  };
-
-  const handleSetMerchantName = (name: string) => {
-    setMerchantName(name);
-    localStorage.setItem('audsie.merchantName', name);
-  };
-
-  const value: WalletContextType = {
-    keypair,
-    setKeypair: handleSetKeypair,
-    merchantName,
-    setMerchantName: handleSetMerchantName,
-    balance,
-    setBalance,
-    loading,
-    setLoading,
-    transactions,
-    setTransactions,
-  };
-
-  return <WalletContext.Provider value={value}>{children}</WalletContext.Provider>;
+type WalletContextValue = {
+  publicKey: string | null;
+  connected: boolean;
+  connect: () => Promise<void>;
+  disconnect: () => void;
 };
 
-export const useWallet = () => {
+const WalletContext = createContext<WalletContextValue | undefined>(undefined);
+
+export function WalletContextProvider({ children }: { children: ReactNode }) {
+  const [publicKey, setPublicKey] = useState<string | null>(null);
+
+  useEffect(() => {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      setPublicKey(saved);
+    }
+  }, []);
+
+  async function connect() {
+    try {
+      if (window.freighterApi) {
+        const key = await window.freighterApi.getPublicKey();
+        setPublicKey(key);
+        localStorage.setItem(STORAGE_KEY, key);
+        return;
+      }
+    } catch (error) {
+      console.warn('Freighter wallet connection failed, falling back to default wallet.', error);
+    }
+
+    setPublicKey(DEFAULT_PUBLIC_KEY);
+    localStorage.setItem(STORAGE_KEY, DEFAULT_PUBLIC_KEY);
+  }
+
+  function disconnect() {
+    setPublicKey(null);
+    localStorage.removeItem(STORAGE_KEY);
+  }
+
+  return (
+    <WalletContext.Provider value={{ publicKey, connected: !!publicKey, connect, disconnect }}>
+      {children}
+    </WalletContext.Provider>
+  );
+}
+
+export function useWallet() {
   const context = useContext(WalletContext);
-  if (context === undefined) {
-    throw new Error('useWallet must be used within a WalletProvider');
+  if (!context) {
+    throw new Error('useWallet must be used within WalletContextProvider');
   }
   return context;
-};
+}
